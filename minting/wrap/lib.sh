@@ -54,7 +54,9 @@ ensure_clonezilla_iso() {
 
 # Extract kernel+initrd from the ISO so we can inject the unattended kernel cmdline.
 ensure_clonezilla_kernel() {
-  CZ_KERNEL="$WORK_DIR/clz-vmlinuz"; CZ_INITRD="$WORK_DIR/clz-initrd.img"
+  local iso_hash; iso_hash="$(pin "['clonezilla']['sha256']")"
+  CZ_KERNEL="$WORK_DIR/clz-${iso_hash:0:16}-vmlinuz"
+  CZ_INITRD="$WORK_DIR/clz-${iso_hash:0:16}-initrd.img"
   if [ ! -f "$CZ_KERNEL" ] || [ ! -f "$CZ_INITRD" ]; then
     log "extracting clonezilla kernel/initrd"
     xorriso -osirrox on -indev "$CZ_ISO" \

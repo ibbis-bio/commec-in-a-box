@@ -283,16 +283,12 @@ printf '{\n  "component": "best_match",\n  "revision": "%s"\n}\n' "$BEST_MATCH_R
 ( cd "$STAGING" && sha256sum ./*.zst | sed 's#\./##' > SHA256SUMS )
 
 echo "== 2. DB disk =="
-if [ -f "$DB_DISK" ] && [ "$(blkid -s LABEL -o value "$DB_DISK" 2>/dev/null)" = "COMMEC_DBSRC" ]; then
-  echo "reusing existing $DB_DISK"
-else
-  echo "building $DB_DISK from $STAGING/*.zst (no-sudo: mkfs.ext4 -d)"
-  rm -f "$DB_DISK"
-  truncate -s 12G "$DB_DISK"   # holds the ~7 GB compressed bundled DB (was 90G for the old nr+nt)
-  # Embed the .zst tarballs at mkfs time (-d <dir>), avoiding a root-only loop mount.
-  # STAGING holds exactly the .zst (+ SHA256SUMS); all get copied into the fs image.
-  mkfs.ext4 -q -F -L COMMEC_DBSRC -d "$STAGING" "$DB_DISK"
-fi
+echo "building $DB_DISK from $STAGING/*.zst (no-sudo: mkfs.ext4 -d)"
+rm -f "$DB_DISK"
+truncate -s 12G "$DB_DISK"   # holds the ~7 GB compressed bundled DB (was 90G for the old nr+nt)
+# Embed the .zst tarballs at mkfs time (-d <dir>), avoiding a root-only loop mount.
+# STAGING holds exactly the .zst (+ SHA256SUMS); all get copied into the fs image.
+mkfs.ext4 -q -F -L COMMEC_DBSRC -d "$STAGING" "$DB_DISK"
 
 echo "== 3. ssh key + cloud-init seed =="
 if [ ! -f "$SECRETS/build_key" ]; then
