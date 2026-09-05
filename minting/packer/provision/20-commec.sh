@@ -4,7 +4,7 @@
 set -euxo pipefail
 
 CONDA=/opt/miniconda/bin/conda
-COMMEC_VERSION="${COMMEC_VERSION:-1.0.5}"
+COMMEC_VERSION="${COMMEC_VERSION:-2.1.0}"
 
 # Create env with commec pinned, using ONLY IBBIS + conda-forge + bioconda. Newer conda gates
 # the Anaconda default channels (pkgs/main, pkgs/r) behind a Terms-of-Service accept;
@@ -14,8 +14,8 @@ $CONDA config --system --set channel_priority strict
 $CONDA config --system --remove channels defaults 2>/dev/null || true
 $CONDA tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main 2>/dev/null || true
 $CONDA tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r 2>/dev/null || true
-# COMMEC_SOURCE=gui installs the exact candidate package staged by commec-devbuild.sh. Its
-# 2.1.0.dev1 version prevents a downgrade to 2.0.x while remaining older than final 2.1.0.
+# COMMEC_SOURCE=gui installs the exact candidate package staged by commec-devbuild.sh for an
+# explicit pre-release rehearsal. Production mints use the released package path below.
 if [ "${COMMEC_SOURCE:-stable}" = "gui" ]; then
   $CONDA create -y -n commec-env --override-channels \
     -c "file:///tmp/devchannel" -c ibbis -c conda-forge -c bioconda \

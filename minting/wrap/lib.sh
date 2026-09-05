@@ -46,7 +46,7 @@ ensure_clonezilla_iso() {
     log "clonezilla ISO ok (cached)"
   else
     log "fetching clonezilla ISO"
-    curl -fSL --retry 3 -A "Mozilla/5.0" -o "$CZ_ISO" "$(pin "['clonezilla']['url']")"
+    wget --tries=3 -O "$CZ_ISO" "$(pin "['clonezilla']['url']")"
     [ "$(sha256sum "$CZ_ISO" | awk '{print $1}')" = "$want" ] || die "clonezilla ISO sha256 mismatch"
   fi
   export CZ_ISO

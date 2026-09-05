@@ -22,14 +22,14 @@ minting/
 
 ## Inputs / pins (see pins.json)
 
-- Debian 13 genericcloud qcow2, build 20260615-2510
-- Miniconda py312_26.3.2-2
-- commec 2.1.0.dev1 candidate from the exact pinned GUI commit, with the runtime
-  updater tracking IBBIS first and retaining conda-forge + bioconda for dependencies
+- Debian 13 generic qcow2, build 20260831-2587
+- Miniconda py312_26.7.1-1
+- commec 2.1.0 from the normal conda channels, with the runtime updater tracking
+  IBBIS first and retaining conda-forge + bioconda for dependencies and fallback
 - commec databases from the stable R2 manifest: biorisk, low_concern,
   control_lists, and best_match
-- Packer 1.15.4
-- Clonezilla 3.3.2-31
+- Packer 1.16.0
+- Clonezilla 3.3.3-15
 
 ## DB layout commec expects (target, base_paths.default)
 
@@ -78,7 +78,7 @@ investigation: `aws/box/power-failure-log.md`.
 ## Host (mintbox) prerequisites
 
 - KVM access: user in `kvm` group.
-- Packages: `qemu-system-x86 qemu-utils ovmf xorriso cloud-image-utils mtools dosfstools gdisk`.
+- Packages: `qemu-system-x86 qemu-utils ovmf xorriso cloud-image-utils mtools dosfstools gdisk wget`.
 - Packer binary (pinned, fetched into a local bin; not in Debian repos).
 
 ## HTTPS access from another computer

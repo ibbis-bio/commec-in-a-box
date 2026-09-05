@@ -42,7 +42,7 @@ pin() { python3 -c "import json;print(json.load(open('$PINS'))$1)"; }
 APPLIANCE_VERSION=$(pin "['commec_in_a_box']['version']")
 CANDIDATE_VERSION=$(pin "['commec']['candidate']['version']")
 STABLE_COMMEC_VERSION=$(pin "['commec']['version']")
-COMMEC_SOURCE="${COMMEC_SOURCE:-gui}"
+COMMEC_SOURCE="${COMMEC_SOURCE:-stable}"
 COMMEC_CHANNEL="${COMMEC_CHANNEL:-stable}"
 COMMEC_GUI_VERSION="${COMMEC_GUI_VERSION:-$CANDIDATE_VERSION}"
 COMMEC_UPDATE_URL="${COMMEC_UPDATE_URL:-http://10.0.2.2:8000}"

@@ -1,32 +1,32 @@
 {
-  "_comment": "Pinned artifacts for the commec-in-a-box minting pipeline. Bump deliberately to upgrade a component; build scripts verify downloads against these hashes at fetch time. Researched 2026-06-22.",
+  "_comment": "Pinned artifacts for the commec-in-a-box minting pipeline. Bump deliberately to upgrade a component; build scripts verify downloads against these hashes at fetch time. Researched 2026-09-05.",
 
   "commec_in_a_box": {
-    "version": "1.0.1"
+    "version": "2.0.0"
   },
 
   "debian_cloud_image": {
     "_comment": "Build base: Debian 'generic' qcow2 (cloud-init capable, UEFI+BIOS, broader hardware support than 'genericcloud' - chosen because the target is bare metal booting UEFI). We additionally install linux-image-amd64 (generic kernel) + grub-efi during provisioning for full ThinkCentre hardware (amdgpu, NIC).",
     "version": "13 (trixie)",
-    "build": "20260615-2510",
-    "file": "debian-13-generic-amd64-20260615-2510.qcow2",
-    "url": "https://cloud.debian.org/images/cloud/trixie/20260615-2510/debian-13-generic-amd64-20260615-2510.qcow2",
-    "sha512": "e6ec0864d0b9c32ee60669cfe189e06baaaba26921ec0e8aeba6815a664275f13ef39b3a175af131e7d32889abd2e07f72c0c53893cb3b33d422f7b2a6834866"
+    "build": "20260831-2587",
+    "file": "debian-13-generic-amd64-20260831-2587.qcow2",
+    "url": "https://cloud.debian.org/images/cloud/trixie/20260831-2587/debian-13-generic-amd64-20260831-2587.qcow2",
+    "sha512": "5a069019420fb9441ad4f8004c661fadb747edd5662ca54a17c8f923dee7d717e21dbdaa4ba72d6fce7f920e0217f0a9af382298a7d46ed4bc9dc33ac19181b6"
   },
 
   "miniconda": {
-    "version": "py312_26.3.2-2",
-    "file": "Miniconda3-py312_26.3.2-2-Linux-x86_64.sh",
-    "url": "https://repo.anaconda.com/miniconda/Miniconda3-py312_26.3.2-2-Linux-x86_64.sh",
-    "sha256": "32673413a39a21ae3997c9b38236e9df15c9fcef930b510487c64fe259e03f95"
+    "version": "py312_26.7.1-1",
+    "file": "Miniconda3-py312_26.7.1-1-Linux-x86_64.sh",
+    "url": "https://repo.anaconda.com/miniconda/Miniconda3-py312_26.7.1-1-Linux-x86_64.sh",
+    "sha256": "b27f60ab63e77eeab50a5417c989120f767e863df32400190d4c7262369f8695"
   },
 
   "commec": {
-    "_comment": "The commec project (repo common-mechanism). The appliance installs the candidate package below from its baked local channel while the updater tracks IBBIS as the primary commec channel and retains conda-forge + bioconda for dependencies. Version 2.1.0.dev1 sorts above every 2.0.x release and below final 2.1.0, so the appliance cannot regress to 2.0.x and switches to the normal release when 2.1.0 is published. A full conda lockfile is generated into packer/commec.lock at build time.",
+    "_comment": "The commec project (repo common-mechanism). Production mints install the released package from IBBIS first, retaining conda-forge + bioconda for dependencies and fallback. The candidate package remains available only for explicit COMMEC_SOURCE=gui rehearsals. A full conda lockfile is generated into packer/commec.lock at build time.",
     "repo": "git@github.com:ibbis-bio/common-mechanism.git",
-    "version": "1.0.5",
+    "version": "2.1.0",
     "channels": ["ibbis", "conda-forge", "bioconda"],
-    "install": "conda install -c ibbis -c conda-forge -c bioconda commec=1.0.5",
+    "install": "conda install -c ibbis -c conda-forge -c bioconda commec=2.1.0",
     "python": ">=3.10",
     "candidate": {
       "version": "2.1.0.dev1",
@@ -34,9 +34,9 @@
       "sha256": "25f0bf41870a882603d6484c1020d38ecae1fe08975e7a7eb43fb872cc1b5fc2"
     },
     "gui_shim": {
-      "_comment": "The kiosk GUI source and candidate conda package come from this exact commit of the same repository. build.sh mirrors commec/gui into packer/guisrc as a gitignored build artifact. Remove this shim after the GUI ships in the pinned production commec release.",
-      "branch": "gui",
-      "commit": "2ee9b87e6cc9dce6aff3f8cd4c6d8fe3fd08b833"
+      "_comment": "The kiosk GUI tree is mirrored from the exact upstream release commit into packer/guisrc as a gitignored build artifact. This keeps /opt/commec-gui aligned with the pinned conda package.",
+      "branch": "main",
+      "commit": "24fe0390978eb66d13db4f91c18f122d051b1a65"
     }
   },
 
@@ -47,17 +47,17 @@
   },
 
   "packer": {
-    "version": "1.15.4",
-    "file": "packer_1.15.4_linux_amd64.zip",
-    "url": "https://releases.hashicorp.com/packer/1.15.4/packer_1.15.4_linux_amd64.zip",
-    "sha256": "15f97a6a99645c7d5308c609973b5280837b38e112beac413ccbce80da927cf1"
+    "version": "1.16.0",
+    "file": "packer_1.16.0_linux_amd64.zip",
+    "url": "https://releases.hashicorp.com/packer/1.16.0/packer_1.16.0_linux_amd64.zip",
+    "sha256": "5edcd14ab59b535040c512dbecd6ec9ef976a000b073c19d93e4c431c948581e"
   },
 
   "clonezilla": {
-    "_comment": "Deployment-stick wrapper (Clonezilla Live, Debian-based). SourceForge gates direct downloads behind an HTML meta-refresh; fetch from a *.dl.sourceforge.net mirror host (e.g. master.dl.sourceforge.net/project/clonezilla/...?viasf=1). sha256 computed locally.",
-    "version": "3.3.2-31",
-    "file": "clonezilla-live-3.3.2-31-amd64.iso",
-    "url": "https://master.dl.sourceforge.net/project/clonezilla/clonezilla_live_stable/3.3.2-31/clonezilla-live-3.3.2-31-amd64.iso?viasf=1",
-    "sha256": "a871b9ff25c965405d8ac15e4d23ee001632b3688ba43dbea08a62f050d06edb"
+    "_comment": "Deployment-stick wrapper (Clonezilla Live, Debian-based). SourceForge selects a mirror from its /download endpoint; wget follows that flow reliably. sha256 computed locally.",
+    "version": "3.3.3-15",
+    "file": "clonezilla-live-3.3.3-15-amd64.iso",
+    "url": "https://sourceforge.net/projects/clonezilla/files/clonezilla_live_stable/3.3.3-15/clonezilla-live-3.3.3-15-amd64.iso/download",
+    "sha256": "482518ea32af3b82ed15d09e2e7714806775deb62aeed81491e534f6cc6bbc47"
   }
 }

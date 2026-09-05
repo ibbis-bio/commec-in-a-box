@@ -27,7 +27,7 @@ variable "seed_iso" { type = string }             # cloud-init NoCloud seed ISO 
 # --- pinned values (passed from pins.json by build.sh) ---
 variable "commec_version" {
   type    = string
-  default = "1.0.5"
+  default = "2.1.0"
 }
 variable "commec_db_channel" {
   type    = string
@@ -51,7 +51,7 @@ variable "control_lists_revision" {
 # --- candidate source and update channel ---
 variable "commec_source" {
   type    = string
-  default = "gui" # "gui" -> install the pinned local candidate (20-commec.sh)
+  default = "stable" # "gui" -> install the pinned local candidate (20-commec.sh)
 }
 variable "commec_channel" {
   type    = string
