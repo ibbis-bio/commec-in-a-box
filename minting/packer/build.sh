@@ -62,7 +62,7 @@ case "$COMMEC_CHANNEL" in
 esac
 
 verify_candidate_package() {
-  [ "$COMMEC_SOURCE" = "gui" ] || return
+  [ "$COMMEC_SOURCE" = "gui" ] || return 0
 
   local pinned_file pinned_sha package repodata got
   [ "$COMMEC_GUI_VERSION" = "$CANDIDATE_VERSION" ] || {
