@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regression test for the primary-channel onramp in commec-update-check.
+# Regression test for preferred/fallback channel selection in commec-update-check.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -21,7 +21,7 @@ case "${1:-}" in
     ;;
   search)
     printf '%s\n' "$*" >> "$FAKE_CONDA_LOG"
-    if [[ " $* " == *" -c ibbis "* && " $* " != *" -c bioconda "* ]]; then
+    if [[ " $* " == *" -c bioconda "* && " $* " != *" -c ibbis "* ]]; then
       if [ "${PRIMARY_ERROR:-0}" = 1 ]; then
         printf '{"exception_name":"CondaHTTPError","error":"primary failed"}\n'
         exit 1
@@ -45,8 +45,8 @@ SH
 chmod 0755 "$TEST_ROOT/bin/conda"
 
 cat > "$TEST_ROOT/update.conf" <<EOF
-commec_primary_channel=ibbis
-conda_channels=ibbis,conda-forge,bioconda
+commec_primary_channel=bioconda
+conda_channels=conda-forge,bioconda,ibbis
 probe_url=file://$TEST_ROOT/probe
 db_update_enabled=0
 EOF
@@ -89,6 +89,6 @@ PY
 }
 
 run_case empty-primary-falls-back "" 2.0.0 0 up-to-date fallback 2
-run_case primary-is-authoritative 2.1.0 9.9.9 0 available:sw=2.1.0 ibbis 1
-run_case older-primary-still-authoritative 2.0.0 9.9.9 0 up-to-date ibbis 1
+run_case primary-is-authoritative 2.1.0 9.9.9 0 available:sw=2.1.0 bioconda 1
+run_case older-primary-still-authoritative 2.0.0 9.9.9 0 up-to-date bioconda 1
 run_case primary-error-is-offline "" 2.1.0 1 offline "" 1

@@ -43,9 +43,9 @@ if [ ! -e "$FIRSTBOOT_GUARD" ]; then
 fi
 
 # Defaults (overridable in update.conf)
-commec_primary_channel="ibbis"
-conda_channels="ibbis,conda-forge,bioconda"
-probe_url="https://conda.anaconda.org/ibbis/noarch/repodata.json"
+commec_primary_channel="bioconda"
+conda_channels="conda-forge,bioconda,ibbis"
+probe_url="https://conda.anaconda.org/bioconda/noarch/repodata.json"
 db_dir=/home/commec-user/commec-dbs
 db_channel=latest
 db_update_enabled=1
@@ -70,9 +70,9 @@ search_latest() { # <comma-separated channels>; prints the greatest commec versi
   [ -n "$chan_args" ] || return 1
 
   # Conda returns structured JSON even for the expected empty-channel case. Parse that case
-  # separately (rc=4) so the caller may use the legacy fallback, while malformed output,
+  # separately (rc=4) so the caller may use the configured fallbacks, while malformed output,
   # timeouts, and other Conda failures remain hard failures (rc=1).
-  raw=$(timeout 120 "$CONDA" search $chan_args '^commec$' --json 2>>"$CHECKLOG")
+  raw=$(timeout 120 "$CONDA" search $chan_args commec --json 2>>"$CHECKLOG")
   printf '%s' "$raw" | "$PY" -c '
 import json, sys
 
@@ -116,16 +116,16 @@ if ! curl -fsS --max-time 8 -o /dev/null "$probe_url"; then
   publish offline "$(offline_json)"; exit 0
 fi
 
-# The primary channel becomes authoritative as soon as it contains any commec package. Until
-# then, search all configured channels so already-minted dev builds remain parked above the old
-# Bioconda release and automatically see the first IBBIS release when it appears.
+# Prefer the release channel whenever it contains commec. Search all configured channels only
+# if that package is absent, retaining IBBIS as a fallback without allowing it to mask a newer
+# Bioconda release.
 latest=""; latest_source=""
 if [ -n "$commec_primary_channel" ]; then
   latest=$(search_latest "$commec_primary_channel")
   search_rc=$?
   case "$search_rc" in
     0) latest_source="$commec_primary_channel" ;;
-    4) ;; # Valid channel with no commec package yet: use the legacy fallback below.
+    4) ;; # Valid channel with no commec package: use the configured fallbacks below.
     *) publish offline "$(offline_json)"; exit 0 ;;
   esac
 fi

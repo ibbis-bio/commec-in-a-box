@@ -22,11 +22,11 @@
   },
 
   "commec": {
-    "_comment": "The commec project (repo common-mechanism). Production mints install the released package from IBBIS first, retaining conda-forge + bioconda for dependencies and fallback. The candidate package remains available only for explicit COMMEC_SOURCE=gui rehearsals. A full conda lockfile is generated into packer/commec.lock at build time.",
+    "_comment": "The commec project (repo common-mechanism). Production mints install the released package from Bioconda, with conda-forge first as its standard dependency channel and IBBIS retained as a fallback. The candidate package remains available only for explicit COMMEC_SOURCE=gui rehearsals. A full conda lockfile is generated into packer/commec.lock at build time.",
     "repo": "git@github.com:ibbis-bio/common-mechanism.git",
     "version": "2.1.0",
-    "channels": ["ibbis", "conda-forge", "bioconda"],
-    "install": "conda install -c ibbis -c conda-forge -c bioconda commec=2.1.0",
+    "channels": ["conda-forge", "bioconda", "ibbis"],
+    "install": "conda install -c conda-forge -c bioconda -c ibbis commec=2.1.0",
     "python": ">=3.10",
     "candidate": {
       "version": "2.1.0.dev1",

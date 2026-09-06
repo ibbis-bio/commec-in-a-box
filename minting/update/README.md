@@ -23,8 +23,8 @@ behind but its latest revision needs a newer commec than is installed, the check
 ## Pieces
 
 - `commec-update-check` (`/usr/local/bin`, runs as the user) - probes reachability, `conda
-  search`es the primary commec channel, falls back to the legacy channels only while the
-  primary contains no commec packages, runs the database check, and writes two files into
+  search`es the preferred commec release channel, searches the configured fallback channels
+  only if the preferred channel contains no commec package, runs the database check, and writes two files into
   `$XDG_RUNTIME_DIR`: `commec-update.json` (full state: versions, per-database revisions and
   sizes) and `commec-update.status` (one token for cheap readers). Tokens: `up-to-date` |
   `available:sw=<ver>` | `available:db=<n>` | `available:sw=<ver>,db=<n>` | `blocked:<n>` |
@@ -71,7 +71,7 @@ behind but its latest revision needs a newer commec than is installed, the check
 - Installed + wired by `packer/provision/47-update-system.sh` (`commec-patch-config` by
   `30-commec-setup.sh`).
 
-`test-channel-onramp.sh` exercises the primary/fallback selection without network access by
+`test-channel-selection.sh` exercises the preferred/fallback selection without network access by
 running the real checker against a fake Conda executable.
 
 ## A/B env model

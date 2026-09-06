@@ -118,7 +118,7 @@ echo
 echo " On the devel box, set /etc/commec-box/update.conf:"
 echo "   channel=devel"
 echo "   commec_primary_channel=http://$IP:$PORT"
-echo "   conda_channels=http://$IP:$PORT,ibbis,conda-forge,bioconda"
+echo "   conda_channels=http://$IP:$PORT,conda-forge,bioconda,ibbis"
 echo "   probe_url=http://$IP:$PORT/noarch/repodata.json"
 echo
 echo " Then the updater will prompt for $DEVVER. Bump devN + re-run to re-trigger."

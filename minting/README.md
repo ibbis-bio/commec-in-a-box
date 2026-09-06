@@ -24,8 +24,8 @@ minting/
 
 - Debian 13 generic qcow2, build 20260831-2587
 - Miniconda py312_26.7.1-1
-- commec 2.1.0 from the normal conda channels, with the runtime updater tracking
-  IBBIS first and retaining conda-forge + bioconda for dependencies and fallback
+- commec 2.1.0 from Bioconda, with conda-forge first as its standard dependency
+  channel and IBBIS retained as a fallback
 - commec databases from the stable R2 manifest: biorisk, low_concern,
   control_lists, and best_match
 - Packer 1.16.0
