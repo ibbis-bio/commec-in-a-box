@@ -111,8 +111,8 @@ if [ -z "$installed" ]; then
   publish offline "$(offline_json)"; exit 0
 fi
 
-# Reachability probe so "offline" is distinguishable from "up-to-date"
-if ! curl -fsS --max-time 8 -o /dev/null "$probe_url"; then
+# Check reachability without downloading the entire channel index.
+if ! curl -fsS --head --max-time 8 -o /dev/null "$probe_url" 2>>"$CHECKLOG"; then
   publish offline "$(offline_json)"; exit 0
 fi
 
