@@ -69,9 +69,20 @@ log "installing custom restore script + default boot entry"
 # Custom restore: Clonezilla Live's root is the squashfs overlay, so this script and the
 # image actually live on the boot medium (mounted at /run/live/medium). Locate that medium
 # and bind its /home/partimag onto /home/partimag, where ocs-sr looks for the image; then
-# restore onto the first NON-removable disk (the box's internal drive, never the USB).
+# restore onto the first non-removable, non-USB disk.
 sudo tee "$MNT_STICK/commec-restore" >/dev/null <<RESTORE
 #!/bin/bash
+set -eo pipefail
+# Keep failures visible even during logged setup and Clonezilla batch shutdown.
+exec 3>&2
+fail() {
+  echo >&3
+  echo "Installation failed: \$1" >&3
+  sync || true
+  echo "Power off the computer before removing the USB drive." >&3
+  while :; do sleep 60; done
+}
+trap 'fail "Could not prepare the installation media."' ERR
 # Do the medium-locate + repo bind quietly (to a log), then show a clear "installing, do not
 # power off" banner and run ocs-sr with its partclone progress VISIBLE on the console. The
 # restore takes ~15-30 min; a frozen screen otherwise looks hung and invites a power-pull
@@ -81,14 +92,20 @@ sudo tee "$MNT_STICK/commec-restore" >/dev/null <<RESTORE
   for d in /run/live/medium /lib/live/mount/medium; do
     [ -e "\$d/home/partimag/$IMAGE_NAME" ] && MED="\$d" && break
   done
+  [ -n "\$MED" ] || fail "Installation image not found."
   mkdir -p /home/partimag
   mount --bind "\$MED/home/partimag" /home/partimag
-  dest=\$(lsblk -dno NAME,RM,TYPE | awk '\$2==0 && \$3=="disk"{print \$1; exit}')
   # the USB we booted from = the disk backing the medium; used to auto-restart on its removal
-  usbdisk=\$(lsblk -no PKNAME "\$(findmnt -no SOURCE "\$MED" 2>/dev/null)" 2>/dev/null | head -1)
-  [ -z "\$usbdisk" ] && usbdisk=\$(lsblk -dno NAME,RM,TYPE | awk '\$2==1 && \$3=="disk"{print \$1; exit}')
+  usbdisk=\$(lsblk -ndo PKNAME "\$(findmnt -no SOURCE "\$MED")") || usbdisk=""
+  [ -n "\$usbdisk" ] || usbdisk=\$(lsblk -dno NAME,RM,TYPE | awk '\$2==1 && \$3=="disk" && !found++ {print \$1}')
+  trap 'fail "Could not list storage devices."' ERR
+  dest=\$(lsblk -dno NAME,RM,TYPE,TRAN | awk -v usb="\$usbdisk" '\$1!=usb && \$2==0 && \$3=="disk" && \$4!="usb" && !found++ {print \$1}')
   echo "MED=\$MED dest=\$dest usbdisk=\$usbdisk"
 } >/tmp/commec-restore.log 2>&1
+if [ -z "\$dest" ]; then
+  fail "No internal disk found.
+Check the drive connection. If available, try disabling ASPM in BIOS."
+fi
 clear 2>/dev/null || true
 # Load a console font with the full block/half-block set so the IBBIS mark + logo render (the
 # default Lat15 console font has only the full block and shows half-blocks as '#'). Clonezilla
@@ -131,11 +148,15 @@ sleep 4
 # universal /EFI/BOOT/BOOTX64.EFI removable path, so a reinstall is redundant (and Clonezilla's
 # -g auto reinstall fails anyway: "cannot find EFI directory", it never mounts the ESP at
 # /boot/efi). NB: -g has no "skip" value - passing one makes ocs-install-grub terminate the run.
+trap 'fail "Clonezilla could not restore /dev/\$dest (exit \$?)."' ERR
 ocs-sr -e2 -j2 -icds -scr -sfsck -batch -nogui -p true restoredisk $IMAGE_NAME "\$dest"
+trap 'fail "Could not finish setting up /dev/\$dest."' ERR
 partprobe "/dev/\$dest" 2>/dev/null || true; sleep 1
-rp=\$(lsblk -lno NAME,FSTYPE "/dev/\$dest" | awk '\$2=="ext4"{print \$1; exit}')
+rp=\$(lsblk -lno NAME,FSTYPE "/dev/\$dest" | awk '\$2=="ext4" && !found++ {print \$1}')
 if [ -n "\$rp" ]; then
-  mkdir -p /mnt/commec-root && mount "/dev/\$rp" /mnt/commec-root
+  mkdir -p /mnt/commec-root
+  mount "/dev/\$rp" /mnt/commec-root
+  [ -s /mnt/commec-root/etc/commec-box/release.json ] || fail "Restored system not found."
   mkdir -p /mnt/commec-root/dev
   [ -e /mnt/commec-root/dev/console ] || mknod -m 600 /mnt/commec-root/dev/console c 5 1
   [ -e /mnt/commec-root/dev/null ]    || mknod -m 666 /mnt/commec-root/dev/null    c 1 3
@@ -150,8 +171,11 @@ if [ -n "\$rp" ]; then
     sed -i 's#sudoers.d/commec-firstrun#sudoers.d/zzz-commec-firstrun#' /mnt/commec-root/usr/local/sbin/commec-set-initial-password 2>/dev/null || true
   fi
   sync; umount /mnt/commec-root
+else
+  fail "Restored Linux partition not found."
 fi
 sync
+trap - ERR
 echo 1 > /proc/sys/kernel/sysrq 2>/dev/null || true   # allow the kernel-level reboot below
 clear 2>/dev/null || true
 setfont default8x16 2>/dev/null || true
